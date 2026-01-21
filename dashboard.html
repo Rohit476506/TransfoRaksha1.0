@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Transforaksha 1.0</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-icon"><i class="fas fa-bolt"></i></div>
+                <div class="brand-name">Transforaksha</div>
+            </div>
+
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active">
+                        <i class="fas fa-chart-line"></i> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" onclick="window.printReport()">
+                        <i class="fas fa-file-alt"></i> Generate Report
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="fas fa-tools"></i> Maintenance
+                    </a>
+                </li>
+            </ul>
+
+            <div class="user-profile">
+                <div class="profile-avatar"><i class="fas fa-user"></i></div>
+                <div class="profile-info">
+                    <h4 id="profileName">User</h4>
+                    <p id="profileRole">Role</p>
+                </div>
+                <div style="margin-left: auto; cursor: pointer;" onclick="window.logout()">
+                    <i class="fas fa-sign-out-alt" style="color: var(--danger-color);"></i>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="page-header no-print">
+                <div>
+                    <h2>Dashboard Overview</h2>
+                    <p style="color: var(--text-secondary);">Real-time Transformer Health Monitoring</p>
+                </div>
+                <button class="btn btn-primary" onclick="window.openModal()">
+                    <i class="fas fa-plus" style="margin-right: 8px;"></i> Add Transformer
+                </button>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="card stat-card">
+                    <div class="stat-info">
+                        <h3 id="stat-total">0</h3>
+                        <p>Total Transformers</p>
+                    </div>
+                    <div class="stat-icon primary"><i class="fas fa-database"></i></div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-info">
+                        <h3 id="stat-healthy" class="text-success">0</h3>
+                        <p>Healthy</p>
+                    </div>
+                    <div class="stat-icon success"><i class="fas fa-check-circle"></i></div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-info">
+                        <h3 id="stat-warning" class="text-warning">0</h3>
+                        <p>Attention Required</p>
+                    </div>
+                    <div class="stat-icon warning"><i class="fas fa-exclamation-triangle"></i></div>
+                </div>
+                <div class="card stat-card">
+                    <div class="stat-info">
+                        <h3 id="stat-critical" class="text-danger">0</h3>
+                        <p>Critical Faults</p>
+                    </div>
+                    <div class="stat-icon danger"><i class="fas fa-radiation"></i></div>
+                </div>
+            </div>
+
+            <!-- Charts Area -->
+            <div class="charts-container">
+                <div class="card chart-wrapper">
+                    <h3>Load Distribution (Top 5)</h3>
+                    <canvas id="loadChart"></canvas>
+                </div>
+                <div class="card chart-wrapper">
+                    <h3>Health Status Ratio</h3>
+                    <canvas id="healthChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Transformer Grid -->
+            <h3 style="margin-bottom: 20px;">Transformer Fleet Status</h3>
+            <div class="transformer-grid" id="transformerList">
+                <!-- Dynamic Content -->
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Add Transformer Modal -->
+    <div id="addTransformerModal"
+        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 100; justify-content: center; align-items: center; padding: 20px;">
+        <div class="card fade-in" style="width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <h3>New Transformer Entry</h3>
+                <span onclick="window.closeModal()" style="cursor: pointer; font-size: 1.5rem;">&times;</span>
+            </div>
+
+            <form id="addTransformerForm">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">Transformer ID / Name</label>
+                        <input type="text" name="transformerName" class="form-control" required
+                            placeholder="e.g. TR-west-01">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <input type="text" name="location" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Capacity (kVA)</label>
+                        <input type="number" name="capacity" class="form-control" required placeholder="e.g. 500">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Voltage Rating (kV)</label>
+                        <input type="number" name="voltage" class="form-control" required placeholder="e.g. 11">
+                    </div>
+                </div>
+
+                <h4 style="margin: 15px 0 10px; border-bottom: 1px solid #eee; padding-bottom: 5px;">Operational
+                    Readings</h4>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label class="form-label">Load Current (Amps)</label>
+                        <input type="number" name="loadCurrent" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Oil Temperature (°C)</label>
+                        <input type="number" name="oilTemp" class="form-control" required placeholder="Max 90">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Winding Temp (°C)</label>
+                        <input type="number" name="windingTemp" class="form-control" required placeholder="Max 95">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Oil Level (%)</label>
+                        <input type="number" name="oilLevel" class="form-control" required placeholder="Min 20">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Observations</label>
+                    <textarea name="notes" class="form-control" rows="2"
+                        placeholder="Any visible leaks, noise, or rust?"></textarea>
+                </div>
+
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-secondary" onclick="window.closeModal()"
+                        style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 2;">Analyze & Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
